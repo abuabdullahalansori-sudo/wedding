@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { WeddingSettingsProvider, useWeddingConfig } from './lib/weddingSettings';
 import { SmoothScrollProvider, useLenis } from './lib/smoothScroll';
 import { AdminDashboard } from './components/AdminDashboard';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { BigDaySection } from './components/BigDaySection';
 import { CoverSection } from './components/CoverSection';
 import { GuestbookSection } from './components/GuestbookSection';
@@ -55,6 +56,7 @@ function AppContent() {
   const [openingKey, setOpeningKey] = useState(0);
   const [activeLocation, setActiveLocation] = useState(null);
   const [showHiddenMenu, setShowHiddenMenu] = useState(false);
+  const musicPlayerRef = useRef(null);
   const tapCountRef = useRef(0);
   const tapTimerRef = useRef(null);
 
@@ -101,6 +103,7 @@ function AppContent() {
     setShowHiddenMenu(false);
     const url = new URL(window.location.href);
     if (open) {
+      musicPlayerRef.current?.pause();
       url.searchParams.set('admin', '1');
       url.searchParams.set('menu', menu);
       url.hash = '';
@@ -122,6 +125,7 @@ function AppContent() {
   };
 
   const handleOpenInvitation = () => {
+    musicPlayerRef.current?.playFromGesture();
     setIsClosing(true);
     window.setTimeout(() => {
       setShowOpening(false);
@@ -247,6 +251,12 @@ function AppContent() {
       <LocationModal
         locationTarget={activeLocation}
         onClose={() => setActiveLocation(null)}
+      />
+
+      <BackgroundMusicPlayer
+        ref={musicPlayerRef}
+        config={WEDDING_CONFIG.music}
+        visible={!showOpening || isClosing}
       />
 
       {/* Menu Tersembunyi Pengelola (dibuka dengan 5× ketuk footer atau URL ?admin=1) */}

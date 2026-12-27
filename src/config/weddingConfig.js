@@ -105,6 +105,15 @@ export const WEDDING_CONFIG = {
     ],
   },
 
+  music: {
+    enabled: true,
+    url: 'https://music.youtube.com/watch?v=wsVhBcydKP8',
+    title: 'ياسكن النفس (نسخة الإيقاع)',
+    artist: 'Dr. Mohamed Maghawry',
+    targetVolume: 65, // 0-100 untuk YouTube (dibagi 100 untuk audio langsung MP3/M4A)
+    loop: true,
+  },
+
   admin: {
     pin: '050127',
     showPinHint: true, // tampilkan petunjuk PIN di mode preview lokal; ubah ke false saat produksi

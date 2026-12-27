@@ -4548,9 +4548,195 @@ span.anim-words {
   color: #8E7D70;
 }
 
+/* ============================================================================
+ * Background Nasyid Music Player (Floating Warm Cream & Antique Gold FAB)
+ * ============================================================================ */
+.music-yt-host {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -9999px;
+  bottom: 0;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.music-fab-wrap {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.music-now-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(250, 244, 236, 0.94);
+  border: 1px solid #D8C4AE;
+  color: #594A40;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 1.2;
+  box-shadow: 0 8px 20px -8px rgba(89, 74, 64, 0.22);
+  backdrop-filter: blur(8px);
+  max-width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-now-playing--error {
+  border-color: rgba(166, 99, 82, 0.45);
+  color: #7B4A3E;
+}
+
+.music-now-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #A68963;
+}
+
+.music-now-playing--error .music-now-dot {
+  background: #A66352;
+}
+
+.music-now-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-fab {
+  pointer-events: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid #D2B892;
+  background: rgba(250, 244, 236, 0.94);
+  color: #594A40;
+  box-shadow: 0 10px 24px -8px rgba(89, 74, 64, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 180ms ease, box-shadow 180ms ease,
+    border-color 180ms ease, background-color 180ms ease;
+}
+
+.music-fab:hover {
+  background: #FAF4EC;
+  border-color: #A68963;
+  box-shadow: 0 12px 28px -8px rgba(140, 122, 107, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.music-fab--playing {
+  background: rgba(248, 239, 226, 0.96);
+  border-color: #A68963;
+  box-shadow: 0 10px 26px -6px rgba(166, 137, 99, 0.42),
+    0 0 0 4px rgba(210, 184, 146, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.music-fab--error {
+  border-color: rgba(166, 99, 82, 0.45);
+  color: #7B4A3E;
+}
+
+.music-fab-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px dashed rgba(166, 137, 99, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.music-fab--playing .music-fab-ring {
+  opacity: 1;
+  animation: musicRingSpin 14s linear infinite;
+}
+
+.music-fab-icon {
+  display: block;
+  color: #8C7A6B;
+}
+
+.music-fab--error .music-fab-icon {
+  color: #8F5548;
+}
+
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.music-eq-bar {
+  display: block;
+  width: 2.5px;
+  border-radius: 999px;
+  background: #8C7A6B;
+  height: 6px;
+  animation: musicBarPulse 0.9s ease-in-out infinite;
+}
+
+.music-eq-bar--1 {
+  animation-delay: 0s;
+}
+
+.music-eq-bar--2 {
+  height: 12px;
+  background: #A68963;
+  animation-delay: 0.22s;
+}
+
+.music-eq-bar--3 {
+  animation-delay: 0.42s;
+}
+
+@keyframes musicRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes musicBarPulse {
+  0%,
+  100% {
+    height: 5px;
+    opacity: 0.72;
+  }
+  50% {
+    height: 16px;
+    opacity: 1;
+  }
+}
+
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .editorial-depth-layer {
+  .editorial-depth-layer,
+  .music-fab-ring,
+  .music-eq-bar {
     animation: none !important;
   }
   .rolling-digit-reel {
