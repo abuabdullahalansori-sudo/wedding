@@ -77,7 +77,10 @@ async function copyTextSafe(text) {
 function buildGuestInviteUrl(baseUrl, guestName) {
   const cleanBase = String(baseUrl || '').trim().replace(/\/+$/, '');
   const encoded = encodeURIComponent(guestName.trim()).replace(/%20/g, '+');
-  return `${cleanBase}/?to=${encoded}`;
+  const isPublicHttps = /^https:\/\//i.test(cleanBase);
+  return isPublicHttps
+    ? `${cleanBase}/api/share?to=${encoded}`
+    : `${cleanBase}/?to=${encoded}`;
 }
 
 function buildWhatsAppMessage(guestName, inviteUrl, config) {

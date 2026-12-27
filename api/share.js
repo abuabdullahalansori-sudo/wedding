@@ -61,6 +61,21 @@ export default async function handler(req) {
   const guestName = rawTo.slice(0, 70);
   const origin = reqUrl.origin;
 
+  const targetUrl = guestName
+    ? `${origin}/?to=${encodeURIComponent(guestName)}`
+    : `${origin}/`;
+
+  const ua = req.headers.get('user-agent') || '';
+  const isCrawler =
+    /(WhatsApp|TelegramBot|facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|LinkedInBot|Line)/i.test(
+      ua
+    );
+
+  // Tamu asli langsung diarahkan cepat ke undangan utama
+  if (!isCrawler) {
+    return Response.redirect(targetUrl, 302);
+  }
+
   const { dateLabel, venue } = await fetchLiveEventInfo();
 
   const title = guestName
@@ -71,9 +86,6 @@ export default async function handler(req) {
   const ogImageUrl = guestName
     ? `${origin}/api/og?to=${encodeURIComponent(guestName)}`
     : `${origin}/api/og`;
-  const targetUrl = guestName
-    ? `${origin}/?to=${encodeURIComponent(guestName)}`
-    : `${origin}/`;
 
   const html = `<!doctype html>
 <html lang="id">
