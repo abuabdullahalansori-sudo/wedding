@@ -4,28 +4,19 @@
  * - Kehadiran RSVP semua tamu
  * - Komentar & Reaksi Buku Tamu
  *
- * Project Firebase "web-pernikahan-5e1c9" sudah terpasang permanen sebagai nilai default.
- * Saat deploy ke Vercel/Netlify, Anda juga dapat menimpanya lewat Environment Variables VITE_FIREBASE_*.
+ * Konfigurasi dibaca dari Environment Variables VITE_FIREBASE_* (file .env lokal
+ * atau Vercel -> Project Settings -> Environment Variables).
  */
 export const FIREBASE_CONFIG_STORAGE_KEY = 'undangan_wildan_shofia_firebase_cfg_v1';
 
 export const STATIC_FIREBASE_CONFIG = {
-  apiKey:
-    import.meta.env.VITE_FIREBASE_API_KEY ||
-    'AIzaSyBlFSEspmwKWunlgAH-GxI-4TjsekZKRqQ',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'web-pernikahan-5e1c9',
-  authDomain:
-    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
-    'web-pernikahan-5e1c9.firebaseapp.com',
-  storageBucket:
-    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
-    'web-pernikahan-5e1c9.firebasestorage.app',
-  messagingSenderId:
-    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '590277771796',
-  appId:
-    import.meta.env.VITE_FIREBASE_APP_ID ||
-    '1:590277771796:web:49202edbb9c413e6329d01',
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || 'G-CS08Y1GR72',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
 };
 
 function sanitizeConfig(cfg) {

@@ -112,7 +112,8 @@ export function AdminDashboard({ initialMenu = 'rsvp' }) {
   const [unlocked, setUnlocked] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('pin') === WEDDING_CONFIG.admin.pin) {
+      const expectedPin = String(WEDDING_CONFIG.admin.pin || '').trim();
+      if (expectedPin && params.get('pin') === expectedPin) {
         setAdminSessionUnlocked(true);
         return true;
       }
@@ -192,7 +193,12 @@ export function AdminDashboard({ initialMenu = 'rsvp' }) {
 
   const handleUnlock = (e) => {
     e.preventDefault();
-    if (pinInput.trim() === WEDDING_CONFIG.admin.pin) {
+    const expectedPin = String(WEDDING_CONFIG.admin.pin || '').trim();
+    if (!expectedPin) {
+      setPinError('PIN Admin belum dikonfigurasi pada Environment Variables (VITE_ADMIN_PIN).');
+      return;
+    }
+    if (pinInput.trim() === expectedPin) {
       setAdminSessionUnlocked(true);
       setUnlocked(true);
       setPinError('');

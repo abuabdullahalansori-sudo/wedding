@@ -1,6 +1,29 @@
+# Dependencies & build outputs
 node_modules/
 dist/
 .vercel/
 *.log
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Firebase local config & cache
+.firebaserc
+.firebase/
+
+# Raw design drafts & internal specs
+*.fig
+*.figcraft
+Sophia-Daniel-Green-Gold.png
+DESIGN.md
+DESIGN Undangan.md
+
+# OS artifacts
 .DS_Store
 Thumbs.db

@@ -5,8 +5,10 @@ export const config = {
   runtime: 'edge',
 };
 
-const FIREBASE_PROJECT_ID = 'web-pernikahan-5e1c9';
-const FIREBASE_API_KEY = 'AIzaSyBlFSEspmwKWunlgAH-GxI-4TjsekZKRqQ';
+const FIREBASE_PROJECT_ID =
+  process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || '';
+const FIREBASE_API_KEY =
+  process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY || '';
 
 const MONTHS_ID = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -29,6 +31,9 @@ async function fetchLiveEventInfo() {
     dateLabel: 'Selasa, 5 Januari 2027',
     venue: 'Kediaman Mempelai Wanita',
   };
+  if (!FIREBASE_PROJECT_ID || !FIREBASE_API_KEY) {
+    return fallback;
+  }
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 1500);

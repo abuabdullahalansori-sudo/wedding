@@ -115,7 +115,7 @@ export const WEDDING_CONFIG = {
   },
 
   admin: {
-    pin: '050127',
-    showPinHint: true, // tampilkan petunjuk PIN di mode preview lokal; ubah ke false saat produksi
+    pin: String(import.meta.env.VITE_ADMIN_PIN || '').trim(),
+    showPinHint: false,
   },
 };
