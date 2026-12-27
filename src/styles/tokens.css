@@ -1,0 +1,70 @@
+/* Design Tokens dari DESIGN.md & Web Undangan.figcraft */
+:root {
+  /* Surfaces — Warm Cream & Calm Taupe-Sand */
+  --color-emerald-deep: #7A695B;
+  --color-emerald-medallion: #8C7A6B;
+  --color-dark-pine: #968576;
+  --color-ivory-parchment: #F5ECE1;
+  --color-warm-cream: #FAF4EC;
+  --color-map-paper: #F0E6D8;
+  --color-envelope-shadow: #6A5A4E;
+  --color-seal-shadow: #5E4E42;
+  --color-canvas-bg: #EAE0D2;
+
+  /* Gold & Foil */
+  --color-gold-champagne: #E4CCA0;
+  --color-gold-champagne-40: rgba(228, 204, 160, 0.40);
+  --color-gold-champagne-33: rgba(228, 204, 160, 0.33);
+  --color-gold-antique: #D8BE94;
+  --color-gold-antique-55: rgba(216, 190, 148, 0.55);
+  --color-gold-antique-83: rgba(216, 190, 148, 0.83);
+  --color-gold-warm-date: #EFE0BE;
+  --color-gold-hairline: #D2B892;
+  --color-gold-deep-ornament: #A68963;
+  --color-gold-sprig-leaf: #D9BC8C;
+  --color-gold-laurel-fill: rgba(182, 146, 92, 0.47);
+  --color-gold-laurel-stroke: #D2B17A;
+  --color-gold-icon: #F7DFB2;
+  --color-wax-monogram: #523616;
+  --color-wax-ring: #805321;
+
+  /* Text & Neutrals */
+  --color-text-on-dark: #FAF4EC;
+  --color-text-charcoal: #635449;
+  --color-text-on-light: #594A40;
+  --color-text-muted-sage: #8C7B6E;
+  --color-text-placeholder-ivory: #8E7D70;
+  --color-text-secondary-admin: #847366;
+  --color-divider-admin: #E5D7C6;
+  --color-divider-ivory: #D8C4AE;
+  --color-timeline-line: #C4A476;
+  --color-border-champagne: #FAF2E6;
+
+  /* Semantic, Admin & Map */
+  --color-status-present-bg: #E4EAD9;
+  --color-status-present-text: #4B6040;
+  --color-status-absent-bg: #F5DFD6;
+  --color-status-absent-text: #9E5B49;
+  --color-avatar-admin: #EFE2D0;
+  --color-avatar-guestbook: #9A8879;
+  --color-map-park: #D1D5B8;
+  --color-map-river: #C2D0CC;
+  --color-map-road: #FFFFFF;
+
+  /* Gradients */
+  --grad-envelope-pocket: linear-gradient(141deg, #6A5A4E 0%, #988778 100%);
+  --grad-envelope-inner-flap: linear-gradient(141deg, #A49384 0%, #6E5E51 100%);
+  --grad-envelope-outer-flap: linear-gradient(141deg, #A69586 0%, #756457 100%);
+  --grad-envelope-left-fold: linear-gradient(141deg, #9C8B7C 0%, #6B5B4E 100%);
+  --grad-envelope-right-fold: linear-gradient(141deg, #6B5B4E 0%, #9C8B7C 100%);
+  --grad-envelope-front: linear-gradient(141deg, #948375 0%, #68584B 100%);
+  --grad-letter: linear-gradient(141deg, #FAF4EC 0%, #EFE1CE 100%);
+  --grad-wax-seal: linear-gradient(141deg, #A47130 0%, #FFE3A3 33%, #AE7836 67%, #F5D99A 100%);
+  --grad-milestone: linear-gradient(180deg, #B58B50 0%, #ECD7AA 100%);
+
+  /* Typography */
+  --font-display: 'EB Garamond', 'Cormorant Garamond', Garamond, serif;
+  --font-script: 'Monsieur La Doulaise', cursive;
+  --font-sans: 'Montserrat', sans-serif;
+  --font-arabic: 'Amiri', 'EB Garamond', serif;
+}

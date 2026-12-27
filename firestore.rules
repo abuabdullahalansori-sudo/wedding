@@ -1,0 +1,262 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Document: settings/event
+    // Fields:
+    //   - isoDate: string (required, length 10, format YYYY-MM-DD) - Wedding date
+    //   - akadTime24: string (required, length 5, format HH:MM) - Akad Nikah time (24h WIB)
+    //   - receptionTime24: string (required, length 5, format HH:MM) - Reception time (24h WIB)
+    //   - venueNameId: string (required, length 1..120) - Venue name (Indonesian)
+    //   - venueNameAr: string (required, length 1..120) - Venue name (Arabic)
+    //   - addressFull: string (required, length 0..300) - Full venue address
+    //   - mapUrl: string (required, length 0..500, empty or http/https URL) - Map link
+    //   - adminPinHash: string (required, length 64, hex SHA-256) - Immutable Admin PIN hash
+    //   - updatedAt: string (required, length 1..60, ISO 8601 date string) - Last update time
+    //
+    // Collection: rsvp_entries/{entryId}
+    // Document ID: matches entry.id (e.g. "sample-1", "rsvp-1735276800000")
+    // Fields:
+    //   - id: string (required, length 1..100, immutable, must equal entryId) - Entry ID
+    //   - name: string (required, length 1..80) - Guest name
+    //   - initials: string (required, length 1..4) - Avatar initials
+    //   - status: string (required, enum: 'hadir' | 'tidak_hadir') - Attendance status
+    //   - updatedAt: string (required, length 1..60, ISO 8601 date string) - Last update time
+    //   - isSample: bool (optional) - Flag for seeded sample entries
+    //
+    // Collection: guestbook_wishes/{wishId}
+    // Document ID: matches wish.id (e.g. "wish-sample-1", "wish-1735276800000-abc12")
+    // Fields:
+    //   - id: string (required, length 1..100, immutable, must equal wishId) - Wish ID
+    //   - name: string (required, length 1..80) - Sender display name
+    //   - initial: string (required, length 1..4) - Avatar initial
+    //   - avatarTone: string (required, enum: 'emerald' | 'gold', immutable) - Avatar color tone
+    //   - message: string (required, length 1..300) - Wish message
+    //   - reactions: map (required, size <= 60) - Reaction key -> count map (only mutable field)
+    //   - createdAt: string (required, length 1..60, ISO 8601 date string, immutable) - Creation time
+    //   - ownerHash: string (optional, length 0..128, immutable) - Client-side sender ownership hash
+    //   - isSample: bool (optional, immutable) - Flag for seeded sample entries
+    //
+    // ===============================================================
+    // SECURITY WARNING (Prototype / No-Auth Client App)
+    // ===============================================================
+    // This prototype uses NO Firebase Authentication. Inherent trade-offs:
+    // 1. settings/event is publicly readable, so `adminPinHash` can be read
+    //    and replayed in PATCH requests by anyone (and short numeric PINs
+    //    hashed with unsalted SHA-256 can be brute-forced offline). The rule
+    //    only prevents changing `adminPinHash`, not unauthorized updates.
+    // 2. rsvp_entries allows public read, update, and delete (needed for
+    //    Admin sample cleanup/reset without Auth). Guest names are public and
+    //    any caller can overwrite or delete entries via the REST API.
+    // 3. guestbook_wishes allows public read and delete (needed for Admin
+    //    "Hapus Semua Komentar" and client-side owner deletion without Auth).
+    //    Anyone can bypass the UI `ownerHash` check and delete wishes directly.
+    // 4. `reactions` values cannot be iterated in CEL, so callers can write
+    //    arbitrary keys/values (up to 60 entries) into `reactions`.
+    // 5. No rate limiting or App Check is enforced at the rules layer.
+    //
+    // For production, migrate admin actions to Firebase Auth (with custom
+    // claims or verified admin UID) or Cloud Functions, and remove public
+    // read access to admin secrets and open delete permissions.
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Reserved for future Firebase Auth migration (unused in current no-Auth app)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Schema & field validators
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isStringInRange(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isStringInRange(data[field], minLen, maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidIsoDate(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTime24(timeStr) {
+      return timeStr is string &&
+        timeStr.size() == 5 &&
+        timeStr.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function isValidSha256Hex(hashStr) {
+      return hashStr is string &&
+        hashStr.size() == 64 &&
+        hashStr.matches('^[0-9a-fA-F]{64}$');
+    }
+
+    // Validates ISO 8601 format only (not logical calendar validity)
+    function isValidDateString(dateStr) {
+      return isStringInRange(dateStr, 1, 60) &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    function isValidEventSettings(data) {
+      let requiredFields = [
+        'isoDate',
+        'akadTime24',
+        'receptionTime24',
+        'venueNameId',
+        'venueNameAr',
+        'addressFull',
+        'mapUrl',
+        'adminPinHash',
+        'updatedAt'
+      ];
+      return hasRequiredFields(data, requiredFields) &&
+        hasOnlyAllowedFields(data, requiredFields) &&
+        isValidIsoDate(data.isoDate) &&
+        isValidTime24(data.akadTime24) &&
+        isValidTime24(data.receptionTime24) &&
+        isStringInRange(data.venueNameId, 1, 120) &&
+        isStringInRange(data.venueNameAr, 1, 120) &&
+        isStringInRange(data.addressFull, 0, 300) &&
+        isStringInRange(data.mapUrl, 0, 500) &&
+        (data.mapUrl == '' || isValidUrl(data.mapUrl)) &&
+        isValidSha256Hex(data.adminPinHash) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidRsvpEntry(data, entryId) {
+      let requiredFields = ['id', 'name', 'initials', 'status', 'updatedAt'];
+      let allowedFields = ['id', 'name', 'initials', 'status', 'updatedAt', 'isSample'];
+      return hasRequiredFields(data, requiredFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        isStringInRange(data.id, 1, 100) &&
+        data.id == entryId &&
+        isStringInRange(data.name, 1, 80) &&
+        isStringInRange(data.initials, 1, 4) &&
+        data.status in ['hadir', 'tidak_hadir'] &&
+        isValidDateString(data.updatedAt) &&
+        isValidOptionalBool(data, 'isSample');
+    }
+
+    function isValidWish(data, wishId) {
+      let requiredFields = [
+        'id',
+        'name',
+        'initial',
+        'avatarTone',
+        'message',
+        'reactions',
+        'createdAt'
+      ];
+      let allowedFields = [
+        'id',
+        'name',
+        'initial',
+        'avatarTone',
+        'message',
+        'reactions',
+        'createdAt',
+        'ownerHash',
+        'isSample'
+      ];
+      return hasRequiredFields(data, requiredFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        isStringInRange(data.id, 1, 100) &&
+        data.id == wishId &&
+        isStringInRange(data.name, 1, 80) &&
+        isStringInRange(data.initial, 1, 4) &&
+        data.avatarTone in ['emerald', 'gold'] &&
+        isStringInRange(data.message, 1, 300) &&
+        data.reactions is map &&
+        data.reactions.size() <= 60 &&
+        isValidDateString(data.createdAt) &&
+        isValidOptionalString(data, 'ownerHash', 0, 128) &&
+        isValidOptionalBool(data, 'isSample');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public wedding event settings protected only by matching adminPinHash
+    // (see SECURITY WARNING above regarding public read of adminPinHash).
+    match /settings/event {
+      allow read: if true;
+      allow create: if isValidEventSettings(request.resource.data);
+      allow update: if isValidEventSettings(request.resource.data) &&
+        request.resource.data.adminPinHash == resource.data.adminPinHash;
+      allow delete: if false;
+    }
+
+    // Guest RSVP entries (no-Auth app: open read/write/delete with schema bounds).
+    match /rsvp_entries/{entryId} {
+      allow read: if true;
+      allow create: if isValidRsvpEntry(request.resource.data, entryId);
+      allow update: if isValidRsvpEntry(request.resource.data, entryId) &&
+        request.resource.data.id == resource.data.id;
+      allow delete: if true;
+    }
+
+    // Guestbook wishes (updates restricted strictly to the `reactions` map).
+    match /guestbook_wishes/{wishId} {
+      allow read: if true;
+      allow create: if isValidWish(request.resource.data, wishId);
+      allow update: if isValidWish(request.resource.data, wishId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);
+      allow delete: if true;
+    }
+
+    // Default deny for all other documents and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
