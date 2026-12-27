@@ -54,6 +54,8 @@ export function OpeningModal({ guestName, isClosing, onOpenInvitation }) {
       data-lenis-prevent
     >
       <div className="opening-card" onClick={handleSkipAnimation}>
+        <div className="editorial-depth-layer" aria-hidden="true" />
+        <div className="editorial-grain-layer" aria-hidden="true" />
         <div className="opening-frame-border" aria-hidden="true" />
 
         <header className="opening-header">

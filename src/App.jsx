@@ -198,6 +198,8 @@ function AppContent() {
         <main className="invitation-shell">
           <div className="invitation-stage">
             <div className="invitation-canvas">
+              <div className="editorial-depth-layer" aria-hidden="true" />
+              <div className="editorial-grain-layer" aria-hidden="true" />
               <CoverSection />
               <BigDaySection
                 initialGuestName={rawGuestParam}
